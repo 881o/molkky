@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#eef3e4" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#141d11" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-title" content="モルック" />
+<link rel="icon" type="image/png" href="image/icon.png" />
+<link rel="apple-touch-icon" href="image/icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<title>パッションモルック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main class="wrap">
+  <div class="game-col">
+    <div class="scoreboard" id="scoreboard" aria-label="スコア"></div>
+    <div class="helper" id="helper">モードを選んでスタート！</div>
+
+    <div class="stage" id="stage">
+      <canvas id="game" tabindex="0" aria-label="モルックのフィールド。上にドラッグして離すと投げられます"></canvas>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="overlay" id="setupOverlay">
+        <div class="sheet">
+          <p class="lead">木の棒を投げてピンを倒す、フィンランド生まれのゲーム。ちょうど50点を目指そう。</p>
+          <div class="field-label">遊び方</div>
+          <div class="seg" id="modeSeg" role="group" aria-label="モード">
+            <button type="button" data-mode="solo" aria-pressed="false">ひとりで練習</button>
+            <button type="button" data-mode="cpu" aria-pressed="true">CPUと対戦</button>
+            <button type="button" data-mode="duo" aria-pressed="false">ふたりで対戦</button>
+          </div>
+          <div id="diffWrap">
+            <div class="field-label">CPUの強さ</div>
+            <div class="seg" id="diffSeg" role="group" aria-label="CPUの強さ">
+              <button type="button" data-diff="easy" aria-pressed="false">よわい</button>
+              <button type="button" data-diff="normal" aria-pressed="true">ふつう</button>
+              <button type="button" data-diff="hard" aria-pressed="false">つよい</button>
+            </div>
+          </div>
+          <div class="field-label">名前</div>
+          <div class="names" id="namesWrap">
+            <input id="name1" type="text" value="あなた" maxlength="8" aria-label="プレイヤー1の名前" />
+            <input id="name2" type="text" value="あいて" maxlength="8" aria-label="プレイヤー2の名前" />
+          </div>
+          <button type="button" class="big-btn" id="startBtn">スタート</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="overOverlay" hidden>
+        <div class="sheet">
+          <h2 id="overTitle">勝利！</h2>
+          <p class="result-sub" id="overSub"></p>
+          <button type="button" class="big-btn" id="rematchBtn">もう一回</button>
+          <button type="button" class="ghost-btn" id="changeModeBtn">モードを変える</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="power-row" aria-hidden="true">
+        <span>パワー</span>
+        <div class="power-track"><div class="power-fill" id="powerFill"></div></div>
+        <span class="power-num" id="powerNum">0%</span>
+      </div>
+      <p class="hint">操作：フィールドを上にドラッグして離すと投げられるよ。長く引くほど強く飛ぶ。キーボードは ←→ で方向、↑↓ でパワー、スペースで投げる。</p>
+      <div class="btn-row">
+        <button type="button" id="restartBtn">最初から</button>
+        <button type="button" id="modeBtn">モード変更</button>
+        <button type="button" id="soundBtn" aria-pressed="true">音：ON</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <section aria-label="記録">
+      <h2>記録</h2>
+      <ul class="log" id="log"><li class="empty">まだ投げていないよ。</li></ul>
+    </section>
+    <section aria-label="ルール">
+      <h2>ルール</h2>
+      <ul class="rules">
+        <li>倒れたピンが<b>1本だけ</b>なら、そのピンの<b>番号</b>が得点。</li>
+        <li><b>2本以上</b>倒れたら、倒れた<b>本数</b>が得点。</li>
+        <li>合計が<b>ちょうど50点</b>になったら勝ち。超えたら<b>25点</b>に戻る。</li>
+        <li><b>3回連続</b>で1本も倒せないと失格。</li>
+        <li>倒れたピンは<b>倒れた場所</b>に立て直す。だんだん散らばっていくのが面白いところ。</li>
+        <li>終盤は「あと○点」のピンを1本だけ狙うのが勝負どころ。金色の輪が目印だよ。</li>
+      </ul>
+      <figure class="formation" aria-label="ピンの初期配置">
+        <div class="frow"><span class="fpin">7</span><span class="fpin">9</span><span class="fpin">8</span></div>
+        <div class="frow"><span class="fpin">5</span><span class="fpin">11</span><span class="fpin">12</span><span class="fpin">6</span></div>
+        <div class="frow"><span class="fpin">3</span><span class="fpin">10</span><span class="fpin">4</span></div>
+        <div class="frow"><span class="fpin">1</span><span class="fpin">2</span></div>
+        <figcaption>ピンの初期配置</figcaption>
+      </figure>
+    </section>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

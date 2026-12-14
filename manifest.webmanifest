@@ -1,0 +1,19 @@
+{
+  "name": "パッションモルック",
+  "short_name": "モルック",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef3e4",
+  "theme_color": "#3e7d32",
+  "icons": [
+    {
+      "src": "image/icon.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
